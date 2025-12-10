@@ -148,6 +148,39 @@ export class PyodidePythonEnvironment implements PythonEnvironment {
     }
 
     /**
+     * Cleans up all output files created during the session by removing them from the pyodide file system.
+     * This helps prevent memory leaks and ensures a clean state for new sessions.
+     */
+    async cleanupOutputFiles(): Promise<void> {
+        if (this.pyodide) {
+            try {
+                // Get all files in the python environment home directory
+                const allFiles = this.listFilesRecursive(pythonEnvironmentHomeDir);
+                
+                // Filter out default files (files that were present at initialization)
+                const filesToDelete = allFiles.filter(filePath => {
+                    const filename = path.basename(filePath);
+                    return !this.default_file_names.has(filename);
+                });
+                
+                // Delete each file
+                filesToDelete.forEach(filePath => {
+                    try {
+                        this.pyodide?.FS.unlink(filePath);
+                        console.log(`Deleted output file: ${filePath}`);
+                    } catch (error) {
+                        console.error(`Failed to delete file ${filePath}:`, error);
+                    }
+                });
+                
+                console.log(`Cleaned up ${filesToDelete.length} output files`);
+            } catch (error) {
+                console.error('Error during output file cleanup:', error);
+            }
+        }
+    }
+
+    /**
      * Simple helper function to read a file asynchronously.
      * @param {string} filePath - The path of the file to be read.
      * @returns {Promise<{ filename: string, data: Buffer }>} - A promise that resolves to an object containing the filename and the file data.

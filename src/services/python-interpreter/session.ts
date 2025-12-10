@@ -72,6 +72,8 @@ export class PyodideSessionManager {
         const session = this.sessions.get(id);
         if (session) {
             console.log(`Session ${id}: Starting destruction process`);
+            // Clean up output files before terminating
+            await session.pythonEnvironment.cleanupOutputFiles();
             await session.pythonEnvironment.terminate();
             this.sessions.delete(id);
             console.log(

@@ -21,4 +21,5 @@ export interface PythonEnvironment {
     waitForReady(): Promise<void>;
     runCode(code: string, files: any[]): Promise<CodeExecutionResponse>;
     terminate(): Promise<void>;
+    cleanupOutputFiles(): Promise<void>;
 }
