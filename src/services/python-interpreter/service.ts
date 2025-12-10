@@ -141,17 +141,9 @@ export class PyodidePythonEnvironment implements PythonEnvironment {
 
     async terminate(): Promise<void> {
         if (this.pyodide) {
-            // Set interrupt buffer to trigger SIGINT (value 2) to terminate execution
             this.interrupt[0] = 2;
-            
-            // Give some time for the interrupt to take effect
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            
-            // Clear the interrupt buffer
+            await new Promise((resolve) => setTimeout(resolve, 1000));
             this.interrupt[0] = 0;
-            
-            // @ts-ignore
-            // await this.pyodide.destroy();
         }
     }
 
@@ -347,12 +339,6 @@ export class PyodidePythonEnvironment implements PythonEnvironment {
 
             result.error = { type: error.type, message: errorMsg };
             result.success = false;
-        } finally {
-            // cleanup files
-            var allFiles = this.listFilesRecursive(pythonEnvironmentHomeDir);
-            allFiles.forEach((f) => {
-                this.pyodide?.FS.unlink(f);
-            });
         }
 
         result.std_out = this.out_string;
